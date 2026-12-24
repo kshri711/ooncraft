@@ -51,3 +51,16 @@ services:
         sync: false
       - key: S3_FILE_URL
         sync: false
+      # E-mail (Brevo SMTP). Order / custom-order mails are sent only when SMTP_HOST is set.
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false

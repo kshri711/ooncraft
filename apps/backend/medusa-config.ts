@@ -16,6 +16,9 @@ const useDbSsl =
 // If S3_BUCKET is not set, Medusa falls back to the local file provider (backend/static).
 const useS3 = Boolean(process.env.S3_BUCKET)
 
+// E-mail (order notifications) over SMTP, e.g. Brevo. Off unless SMTP_HOST is set.
+const useSmtp = Boolean(process.env.SMTP_HOST)
+
 module.exports = defineConfig({
   admin: {
     maxUploadFileSize: 5 * 1024 * 1024, // 5 MB per file
@@ -39,7 +42,8 @@ module.exports = defineConfig({
       cookieSecret: process.env.COOKIE_SECRET,
     },
   },
-  modules: useS3
+  modules: [
+    ...(useS3
     ? [
         {
           resolve: '@medusajs/medusa/file',
@@ -62,5 +66,29 @@ module.exports = defineConfig({
           },
         },
       ]
-    : [],
+    : []),
+    ...(useSmtp
+      ? [
+          {
+            resolve: '@medusajs/medusa/notification',
+            options: {
+              providers: [
+                {
+                  resolve: './src/modules/smtp-notification',
+                  id: 'smtp',
+                  options: {
+                    channels: ['email'],
+                    host: process.env.SMTP_HOST,
+                    port: Number(process.env.SMTP_PORT) || 587,
+                    user: process.env.SMTP_USER,
+                    pass: process.env.SMTP_PASS,
+                    from: process.env.SMTP_FROM,
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
+  ],
 })

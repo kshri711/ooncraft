@@ -78,9 +78,19 @@ npx medusa exec ./src/scripts/seed-winter-cap.ts
 - [x] Admin user created
 - [x] Beanie product seeded with image in Supabase
 
+### 4b. E-mail (Brevo, free: 300 mails/day)
+Custom-order enquiries and store orders are e-mailed to the owner (`OWNER_EMAIL`) and, when they gave an address, to the customer.
+- [ ] Create a free account at brevo.com
+- [ ] Brevo → Senders, Domains & Dedicated IPs → **Senders** → add your sender address and click the verification link Brevo mails you
+- [ ] Brevo → SMTP & API → **SMTP** tab → generate an **SMTP key**; note the SMTP *login* shown there (not your account email/password)
+- [ ] Put into `apps/backend/.env.production` (and later into Render): `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=2525`, `SMTP_USER=<login>`, `SMTP_PASS=<SMTP key>`, `SMTP_FROM=Ooncraft <verified sender>`, `OWNER_EMAIL=<owner address>`
+- Port 2525 is used because free hosts often block 25/465/587. If Render still blocks SMTP, tell Claude: the fallback is Brevo's HTTPS API.
+- A Gmail address as sender works, but mails may land in spam (Gmail's DMARC policy). Before launch, use `hello@ooncraft.in` and authenticate the domain in Brevo.
+- Without `SMTP_HOST` the custom-order form shows "temporarily unavailable" (enquiries are never silently lost).
+
 ### 5. Render (backend)
 - [ ] dashboard.render.com → New → **Blueprint** → connect GitHub repo `kshri711/ooncraft` (authorize Render's GitHub app for private repos)
-- [ ] Fill the prompted env vars (DATABASE_URL, S3_*, REVALIDATION_SECRET, and URLs; use placeholders for URLs first, fix after step 7)
+- [ ] Fill the prompted env vars (DATABASE_URL, S3_*, SMTP_*, OWNER_EMAIL, REVALIDATION_SECRET, and URLs; use placeholders for URLs first, fix after step 7)
 - [ ] First deploy succeeds; `https://<service>.onrender.com/health` returns 200; `/app` loads
 - [ ] If the build runs out of memory (512 MB), fall back to a paid instance or another host
 

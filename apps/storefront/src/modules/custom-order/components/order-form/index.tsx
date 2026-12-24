@@ -60,6 +60,10 @@ export default function OrderForm({
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState("")
+  const [reference, setReference] = useState("")
+  const [honeypot, setHoneypot] = useState("") // hidden field: bots fill it, people never see it
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -75,15 +79,45 @@ export default function OrderForm({
     return newErrors
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submitting) return
     const errs = validate()
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
       return
     }
     setErrors({})
-    setSubmitted(true)
+    setSubmitError("")
+    setSubmitting(true)
+
+    try {
+      const fd = new FormData()
+      const { images, ...fields } = form
+      Object.entries(fields).forEach(([k, v]) => fd.append(k, v))
+      images.forEach((file) => fd.append("images", file))
+      fd.append("website", honeypot)
+
+      const backend = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000"
+      const res = await fetch(`${backend}/store/custom-orders`, {
+        method: "POST",
+        headers: {
+          "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "",
+        },
+        body: fd,
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setSubmitError(json?.message || "Something went wrong. Please try again.")
+        return
+      }
+      setReference(json?.reference || "")
+      setSubmitted(true)
+    } catch {
+      setSubmitError("We couldn't reach the server. Please check your connection and try again.")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -99,7 +133,7 @@ export default function OrderForm({
   }
 
   if (submitted) {
-    return <SuccessScreen name={form.name} />
+    return <SuccessScreen name={form.name} reference={reference} />
   }
 
   return (
@@ -313,11 +347,33 @@ export default function OrderForm({
         </div>
       </fieldset>
 
+      {/* Honeypot: hidden from people and screen readers, bots tend to fill it */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>
+          Website
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </label>
+      </div>
+
+      {submitError && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          {submitError}
+        </p>
+      )}
+
       <button
         type="submit"
-        className="wool-btn-primary py-4 text-sm tracking-widest uppercase font-bold w-full"
+        disabled={submitting}
+        className="wool-btn-primary py-4 text-sm tracking-widest uppercase font-bold w-full disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Submit Inquiry
+        {submitting ? "Sending…" : "Submit Inquiry"}
       </button>
     </form>
   )
@@ -363,7 +419,7 @@ function inputClass(hasError: boolean) {
   ].join(" ")
 }
 
-function SuccessScreen({ name }: { name: string }) {
+function SuccessScreen({ name, reference }: { name: string; reference: string }) {
   return (
     <div className="flex flex-col items-center text-center gap-y-6 py-12">
       <div className="w-16 h-16 rounded-full bg-ooncraft-forest/10 flex items-center justify-center">
@@ -386,6 +442,11 @@ function SuccessScreen({ name }: { name: string }) {
           We've received your inquiry. We'll reach out within 1–2 business days to discuss
           your order and share a quote.
         </p>
+        {reference && (
+          <p className="mt-3 text-sm text-ooncraft-stone">
+            Your reference: <span className="font-semibold text-ooncraft-charcoal">{reference}</span>
+          </p>
+        )}
       </div>
 
       {hasContact && (
