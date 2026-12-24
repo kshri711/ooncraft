@@ -1,6 +1,6 @@
 # Ooncraft: Deployment Task Doc
 
-**Status: IN PROGRESS.** Code is production-ready; account setup and deploy steps below are pending.
+**Status: IN PROGRESS.** Database, image storage and admin user are live; Render and Vercel are next.
 All on free tiers (verify current limits before starting). Tick boxes as steps finish.
 
 ## Stack
@@ -24,16 +24,28 @@ All on free tiers (verify current limits before starting). Tick boxes as steps f
 - [x] Production build tested locally: `medusa build` OK, built server boots, `/health` 200, `/app` 200
 - Gotcha found: installing in `.medusa/server` needs `--legacy-peer-deps` (already in `render.yaml`)
 
+## Progress log (2026-12-24)
+- [x] Neon project `ooncraft` (AWS Singapore, Postgres 18) migrated: 142 tables, India (INR) + Europe regions, beanie product seeded
+- [x] Supabase Storage bucket `ooncraft-media` (public); beanie image uploaded; keys verified
+- [x] Admin user created on Neon (change/strengthen the password before going public)
+- [x] Docker image tested under a hard 512 MB cap: ~310-340 MB used, no OOM, health 200, admin login OK
+- [x] Contact email/phone are now optional env vars (`NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_CONTACT_PHONE`), hidden when empty
+- [x] Demo seed moved out of `src/migration-scripts` (it re-ran on every boot of the built image)
+- [ ] Remove strays from the buggy re-run: 2nd "Default Store" (`store_01MAKYHG6GAGTMWR8AF4Z2H177`), 2nd "Default Sales Channel" (`sc_01MAKYHER5CHWKMWEMBJBG8PDH`), 2nd publishable key (`apk_01MAKYHF6QCENY97X79ZNKP8R3`). Real ones: store `store_01MAKYAJ01JPA94S5QT2C0M975`, channel `sc_01MAKYAGPVJQYP7T1WJMV859NY`, key `pk_0c18e931...`
+- [ ] Delete the 4 "Medusa" demo products + Shirts/Sweatshirts/Pants/Merch categories in Admin (optional)
+- Local note: the home router's DNS refuses neon.tech names. Local one-off commands against Neon need the Node DNS preload (see scratchpad `dns-fix.js`) or a PC DNS change to 1.1.1.1. Render has no such problem.
+- Run one-off commands against Neon by exporting `.env.production` into the shell first (`set -a; . ./.env.production; set +a`); Medusa's own dotenv loading let the local `.env` win.
+
 ## Steps for the owner (accounts must be created by you)
 
 ### 1. Neon (database)
-- [ ] Sign up at neon.tech, create project `ooncraft` (region nearest India)
-- [ ] Copy the **direct** connection string (turn OFF "Connection pooling")
+- [x] Sign up at neon.tech, create project `ooncraft` (region nearest India)
+- [x] Copy the **direct** connection string (turn OFF "Connection pooling")
 
 ### 2. Supabase (image storage)
-- [ ] Sign up at supabase.com, create project `ooncraft-media`
-- [ ] Storage → New bucket `ooncraft-media` → **Public**
-- [ ] Storage → Settings → S3 Connection: note **endpoint** and **region**, create **access key**
+- [x] Sign up at supabase.com, create project `ooncraft-media`
+- [x] Storage → New bucket `ooncraft-media` → **Public**
+- [x] Storage → Settings → S3 Connection: note **endpoint** and **region**, create **access key**
 - [ ] Public base URL = `https://<project-ref>.supabase.co/storage/v1/object/public/ooncraft-media`
 
 ### 3. Local production env file (secrets stay on your PC, never in chat or git)
@@ -52,7 +64,7 @@ S3_ACCESS_KEY_ID=<key>
 S3_SECRET_ACCESS_KEY=<secret>
 S3_FILE_URL=https://<project-ref>.supabase.co/storage/v1/object/public/ooncraft-media
 ```
-- [ ] File created
+- [x] File created
 
 ### 4. One-off setup against Neon (Claude can run these once step 3 is done)
 ```powershell
@@ -62,9 +74,9 @@ npx medusa db:migrate
 npx medusa user -e <admin email> -p <strong password>
 npx medusa exec ./src/scripts/seed-winter-cap.ts
 ```
-- [ ] Migrated (note: seed creates a "Europe" region; recreate the "India" INR region in Admin)
-- [ ] Admin user created
-- [ ] Beanie product seeded with image in Supabase
+- [x] Migrated (note: seed creates a "Europe" region; recreate the "India" INR region in Admin)
+- [x] Admin user created
+- [x] Beanie product seeded with image in Supabase
 
 ### 5. Render (backend)
 - [ ] dashboard.render.com → New → **Blueprint** → connect GitHub repo `kshri711/ooncraft` (authorize Render's GitHub app for private repos)

@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/.medusa
+**/.turbo
+.git
+.github
+images
+apps/backend/static
+apps/storefront/src
+apps/storefront/public
+**/.env
+**/.env.*
+!**/.env.template
+**/*.tsbuildinfo

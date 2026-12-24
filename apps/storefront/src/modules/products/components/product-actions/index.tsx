@@ -2,6 +2,7 @@
 
 import { HttpTypes } from "@medusajs/types"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { contactEmail } from "@lib/util/contact"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 type ProductActionsProps = {
@@ -41,18 +42,20 @@ export default function ProductActions({ product }: ProductActionsProps) {
         Place a Custom Order
       </LocalizedClientLink>
 
-      {/* Contact nudge */}
+      {/* Contact nudge (hidden until NEXT_PUBLIC_CONTACT_EMAIL is set) */}
+      {contactEmail && (
       <div className="text-center">
         <p className="text-xs text-ooncraft-stone">
           Have questions?{" "}
           <a
-            href="mailto:hello@ooncraft.in"
+            href={`mailto:${contactEmail}`}
             className="text-ooncraft-bark hover:underline font-medium"
           >
-            hello@ooncraft.in
+            {contactEmail}
           </a>
         </p>
       </div>
+      )}
     </div>
   )
 }

@@ -19,6 +19,8 @@ const useS3 = Boolean(process.env.S3_BUCKET)
 module.exports = defineConfig({
   admin: {
     maxUploadFileSize: 5 * 1024 * 1024, // 5 MB per file
+    // Set DISABLE_ADMIN=true to skip building/serving the admin dashboard in this process
+    disable: process.env.DISABLE_ADMIN === 'true',
   },
   projectConfig: {
     databaseUrl,

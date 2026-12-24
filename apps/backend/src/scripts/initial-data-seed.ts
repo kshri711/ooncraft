@@ -1,3 +1,13 @@
+/**
+ * Medusa starter DEMO data (demo regions, shipping, "Medusa T-Shirt" products, ...).
+ *
+ * This used to live in src/migration-scripts, which made `medusa db:migrate` run it
+ * automatically. Medusa tracks migration scripts by filename (.ts locally vs .js in the
+ * built image), so it re-ran on every production boot. It now lives here and only runs
+ * when you ask for it, on an EMPTY database:
+ *
+ *   npx medusa exec ./src/scripts/initial-data-seed.ts
+ */
 import { MedusaContainer } from "@medusajs/framework";
 import {
   ContainerRegistrationKeys,

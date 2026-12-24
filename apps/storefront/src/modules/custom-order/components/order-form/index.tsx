@@ -1,6 +1,12 @@
 "use client"
 
 import { useRef, useState } from "react"
+import {
+  contactEmail,
+  contactPhone,
+  contactPhoneHref,
+  hasContact,
+} from "@lib/util/contact"
 
 type FormState = {
   name: string
@@ -382,13 +388,15 @@ function SuccessScreen({ name }: { name: string }) {
         </p>
       </div>
 
+      {hasContact && (
       <div className="w-full max-w-sm border border-ooncraft-wool/30 rounded-xl bg-ooncraft-linen p-6 text-left">
         <p className="text-xs uppercase tracking-widest text-ooncraft-bark font-semibold mb-4">
           Get in touch directly
         </p>
         <div className="flex flex-col gap-y-3 text-sm text-ooncraft-charcoal">
+          {contactEmail && (
           <a
-            href="mailto:hello@ooncraft.in"
+            href={`mailto:${contactEmail}`}
             className="flex items-center gap-3 hover:text-ooncraft-bark transition-colors"
           >
             <span className="w-8 h-8 rounded-full bg-ooncraft-bark/10 flex items-center justify-center flex-none">
@@ -396,10 +404,12 @@ function SuccessScreen({ name }: { name: string }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </span>
-            hello@ooncraft.in
+            {contactEmail}
           </a>
+          )}
+          {contactPhone && (
           <a
-            href="tel:+919876543210"
+            href={`tel:${contactPhoneHref}`}
             className="flex items-center gap-3 hover:text-ooncraft-bark transition-colors"
           >
             <span className="w-8 h-8 rounded-full bg-ooncraft-bark/10 flex items-center justify-center flex-none">
@@ -407,10 +417,12 @@ function SuccessScreen({ name }: { name: string }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
             </span>
-            +91 98765 43210
+            {contactPhone}
           </a>
+          )}
         </div>
       </div>
+      )}
 
       <a href="/" className="wool-btn-secondary text-sm py-2.5 px-6">
         Back to Home

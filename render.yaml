@@ -1,27 +1,32 @@
 # Render Blueprint for the Ooncraft backend (Medusa API + Admin).
+#
+# Render's free tier (512 MB) cannot BUILD Medusa (build peaks at ~2 GB), so the image is built by
+# GitHub Actions (.github/workflows/backend-image.yml) and published to GitHub Container Registry.
+# Render only pulls and runs it. The container runs `medusa db:migrate` on every start.
+#
 # Values marked `sync: false` are asked for in the Render dashboard and are never stored in git.
 services:
   - type: web
     name: ooncraft-backend
-    runtime: node
+    runtime: image
     plan: free
-    rootDir: apps/backend
-    # --legacy-peer-deps: @medusajs/ui 4.1.15 vs 4.1.17 peer conflict (harmless, admin is prebuilt)
-    buildCommand: npm install --legacy-peer-deps && npm run build && cd .medusa/server && npm install --legacy-peer-deps
-    # predeploy = `medusa db:migrate`, runs before every start. Memory cap keeps us under the 512 MB free limit.
-    startCommand: cd .medusa/server && npm run predeploy && NODE_OPTIONS=--max-old-space-size=400 npm run start
+    image:
+      url: ghcr.io/kshri711/ooncraft-backend:latest
+      # If the GHCR package is private, add registry credentials in Render (username + a GitHub
+      # token with read:packages) and uncomment:
+      # creds:
+      #   fromRegistry:
+      #     name: ghcr-ooncraft
     healthCheckPath: /health
     envVars:
-      - key: NODE_VERSION
-        value: 22
-      - key: NODE_ENV
-        value: production
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECRET
         generateValue: true
+      - key: AUTH_MFA_ENCRYPTION_KEY
+        sync: false # optional (admin 2FA only): copy the value from apps/backend/.env.production
       - key: DATABASE_URL
-        sync: false
+        sync: false # Neon DIRECT connection string (host without "-pooler"), ?sslmode=require
       - key: BACKEND_URL
         sync: false # https://<this service>.onrender.com
       - key: STORE_CORS
