@@ -1,0 +1,166 @@
+"use client"
+
+import { Popover, PopoverPanel, Transition } from "@headlessui/react"
+import useToggleState from "@lib/hooks/use-toggle-state"
+import { ArrowRightMini, XMark } from "@medusajs/icons"
+import { HttpTypes } from "@medusajs/types"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { Text, clx } from "@modules/common/components/ui"
+import { Fragment } from "react"
+import CountrySelect from "../country-select"
+import LanguageSelect from "../language-select"
+import { Locale } from "@lib/data/locales"
+
+const SideMenuItems = {
+  Home: "/",
+  "Shop All": "/store",
+  "Place an Order": "/custom-order",
+  Account: "/account",
+}
+
+type SideMenuProps = {
+  regions: HttpTypes.StoreRegion[] | null
+  locales: Locale[] | null
+  currentLocale: string | null
+}
+
+const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
+  const countryToggleState = useToggleState()
+  const languageToggleState = useToggleState()
+
+  return (
+    <div className="h-full">
+      <div className="flex items-center h-full">
+        <Popover className="h-full flex">
+          {({ open, close }) => (
+            <>
+              <div className="relative flex h-full">
+                <Popover.Button
+                  data-testid="nav-menu-button"
+                  className="relative h-full flex items-center gap-2 transition-all ease-out duration-200 focus:outline-none text-ooncraft-stone hover:text-ooncraft-bark text-sm"
+                >
+                  <span className="flex flex-col gap-[5px]">
+                    <span className="block w-5 h-[1.5px] bg-current" />
+                    <span className="block w-5 h-[1.5px] bg-current" />
+                    <span className="block w-3 h-[1.5px] bg-current" />
+                  </span>
+                  <span className="hidden xsmall:inline">Menu</span>
+                </Popover.Button>
+              </div>
+
+              {open && (
+                <div
+                  className="fixed inset-0 z-[50] bg-ooncraft-charcoal/40 pointer-events-auto backdrop-blur-sm"
+                  onClick={close}
+                  data-testid="side-menu-backdrop"
+                />
+              )}
+
+              <Transition
+                show={open}
+                as={Fragment}
+                enter="transition ease-out duration-200"
+                enterFrom="opacity-0 -translate-x-4"
+                enterTo="opacity-100 translate-x-0"
+                leave="transition ease-in duration-150"
+                leaveFrom="opacity-100 translate-x-0"
+                leaveTo="opacity-0 -translate-x-4"
+              >
+                <PopoverPanel className="flex flex-col absolute w-[320px] h-screen z-[51] top-0 left-0">
+                  <div
+                    data-testid="nav-menu-popup"
+                    className="flex flex-col h-full bg-ooncraft-cream border-r border-ooncraft-wool/30 justify-between p-8"
+                  >
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-10">
+                      <span className="font-serif text-xl font-bold tracking-widest text-ooncraft-charcoal uppercase">
+                        Ooncraft
+                      </span>
+                      <button
+                        data-testid="close-menu-button"
+                        onClick={close}
+                        className="text-ooncraft-stone hover:text-ooncraft-bark transition-colors"
+                      >
+                        <XMark />
+                      </button>
+                    </div>
+
+                    {/* Nav links */}
+                    <ul className="flex flex-col gap-2 items-start justify-start flex-1">
+                      {Object.entries(SideMenuItems).map(([name, href]) => {
+                        const isOrderLink = name === "Place an Order"
+                        return (
+                          <li key={name} className="w-full">
+                            <LocalizedClientLink
+                              href={href}
+                              className={
+                                isOrderLink
+                                  ? "flex items-center justify-between w-full py-3 border-b border-ooncraft-linen text-lg font-bold text-ooncraft-bark hover:text-ooncraft-forest transition-colors duration-150"
+                                  : "flex items-center justify-between w-full py-3 border-b border-ooncraft-linen text-lg font-medium text-ooncraft-charcoal hover:text-ooncraft-bark transition-colors duration-150"
+                              }
+                              onClick={close}
+                              data-testid={`${name.toLowerCase().replace(/\s/g, "-")}-link`}
+                            >
+                              {name}
+                              <ArrowRightMini className="text-ooncraft-wool" />
+                            </LocalizedClientLink>
+                          </li>
+                        )
+                      })}
+                    </ul>
+
+                    {/* Footer selectors */}
+                    <div className="flex flex-col gap-y-4 mt-8">
+                      {!!locales?.length && (
+                        <div
+                          className="flex justify-between items-center text-sm text-ooncraft-stone"
+                          onMouseEnter={languageToggleState.open}
+                          onMouseLeave={languageToggleState.close}
+                        >
+                          <LanguageSelect
+                            toggleState={languageToggleState}
+                            locales={locales}
+                            currentLocale={currentLocale}
+                          />
+                          <ArrowRightMini
+                            className={clx(
+                              "transition-transform duration-150",
+                              languageToggleState.state ? "-rotate-90" : ""
+                            )}
+                          />
+                        </div>
+                      )}
+                      <div
+                        className="flex justify-between items-center text-sm text-ooncraft-stone"
+                        onMouseEnter={countryToggleState.open}
+                        onMouseLeave={countryToggleState.close}
+                      >
+                        {regions && (
+                          <CountrySelect
+                            toggleState={countryToggleState}
+                            regions={regions}
+                          />
+                        )}
+                        <ArrowRightMini
+                          className={clx(
+                            "transition-transform duration-150",
+                            countryToggleState.state ? "-rotate-90" : ""
+                          )}
+                        />
+                      </div>
+                      <Text className="txt-compact-small text-ooncraft-stone">
+                        © {new Date().getFullYear()} Ooncraft. All rights reserved.
+                      </Text>
+                    </div>
+                  </div>
+                </PopoverPanel>
+              </Transition>
+            </>
+          )}
+        </Popover>
+      </div>
+    </div>
+  )
+}
+
+export default SideMenu
