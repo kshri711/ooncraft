@@ -20,7 +20,7 @@ All on free tiers (verify current limits before starting). Tick boxes as steps f
 - [x] `render.yaml` blueprint (build/start commands, env var list)
 - [x] Storefront `next.config.js`: `NEXT_PUBLIC_IMAGE_HOSTNAMES` allow-list
 - [x] `.env.template` files for backend and storefront
-- [x] Seed script `src/scripts/seed-winter-cap.ts` uploads to cloud storage when `S3_BUCKET` is set
+- [x] Product sync (`src/scripts/sync-products.ts`, driven by `src/data/catalog.ts`) uploads images to cloud storage when `S3_BUCKET` is set
 - [x] Production build tested locally: `medusa build` OK, built server boots, `/health` 200, `/app` 200
 - Gotcha found: installing in `.medusa/server` needs `--legacy-peer-deps` (already in `render.yaml`)
 
@@ -72,7 +72,7 @@ cd apps\backend
 $env:NODE_ENV="production"
 npx medusa db:migrate
 npx medusa user -e <admin email> -p <strong password>
-npx medusa exec ./src/scripts/seed-winter-cap.ts
+# products are now loaded with: npm run catalog:sync -- prod   (see "Updating the product list")
 ```
 - [x] Migrated (note: seed creates a "Europe" region; recreate the "India" INR region in Admin)
 - [x] Admin user created
@@ -105,6 +105,19 @@ Custom-order enquiries and store orders are e-mailed to the owner (`OWNER_EMAIL`
 - [ ] On Render set `STORE_CORS`, `STOREFRONT_URL`, `AUTH_CORS`, `ADMIN_CORS`, `BACKEND_URL` to the real URLs; redeploy
 - [ ] Open storefront: beanie + image show, add to cart works
 - [ ] Payment provider (only `pp_system_default` exists; Razorpay/Stripe have no monthly fee)
+
+## Updating the product list (local + production in one go)
+All products live in one file: `apps/backend/src/data/catalog.ts` (copy an existing block to add a product; photos go in `images/` and are referenced by path).
+
+```powershell
+npm run catalog:sync -- both --dry-run   # preview what would change, writes nothing
+npm run catalog:sync -- both             # local first, then production (asks you to type "yes")
+npm run catalog:sync -- local            # or: prod
+```
+- Products are matched by `handle`: new handle = created, existing = updated (title, text, tags, prices, new sizes, photos only when the picture files changed). Re-running is safe; it never duplicates.
+- Stock is set only when a size is first created. Later stock changes happen in Admin and are never overwritten.
+- Prices in the file overwrite prices edited in Admin. Removing a product from the file does **not** delete it; set `status: "draft"` to hide it, or delete it in Admin.
+- Production credentials come from `apps/backend/.env.production`; the storefront updates itself (revalidation) after a sync.
 
 ## Ongoing
 - [ ] Periodic `pg_dump` backup of the Neon database (free)

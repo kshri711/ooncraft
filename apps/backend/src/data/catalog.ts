@@ -1,0 +1,97 @@
+/**
+ * THE PRODUCT LIST.
+ *
+ * This file is the single source of truth for the shop's products. Edit it, then run
+ *   npm run catalog:sync -- both          (from the repo root)
+ * to apply the same list to your local database AND to production in one go.
+ * See DEPLOYMENT.md → "Updating the product list".
+ *
+ * Rules the sync follows:
+ *  - A product is matched by its `handle`. New handle → created. Existing handle → updated.
+ *  - Removing a product from this file does NOT delete it (delete or archive it in Admin,
+ *    or set `status: "draft"` here to hide it from the shop).
+ *  - Stock (`stock`) is only set when a variant is first created. Later stock changes
+ *    (sales, restocks) are managed in Admin and are never overwritten by the sync.
+ *  - Prices are in major units: 499 = ₹499. Prices here overwrite prices edited in Admin.
+ *  - `images` are paths relative to the repo root (the folder with `images/`), first one
+ *    is the main/thumbnail picture. Re-uploaded only when the picture files change.
+ */
+
+export type Price = { currency_code: string; amount: number }
+
+export type VariantSpec = {
+  /** Value of the product option, e.g. "Free Size", "S", "Red". */
+  value: string
+  sku: string
+  /** Initial stock, applied only when the variant is first created. */
+  stock?: number
+  /** Overrides the product-level prices for this variant. */
+  prices?: Price[]
+}
+
+export type ProductSpec = {
+  handle: string
+  title: string
+  subtitle?: string
+  description: string
+  /** "published" shows it in the shop, "draft" hides it. Default: published. */
+  status?: "published" | "draft"
+  images: string[]
+  type: string
+  collection: { title: string; handle: string }
+  category: { name: string; handle: string }
+  tags: string[]
+  material?: string
+  originCountry?: string
+  hsCode?: string
+  /** grams / centimetres */
+  weight?: number
+  length?: number
+  width?: number
+  height?: number
+  /** Name of the option the variants differ by, e.g. "Size" or "Colour". */
+  optionTitle: string
+  variants: VariantSpec[]
+  /** Default prices for all variants. */
+  prices: Price[]
+}
+
+const STANDARD_PRICES = (inr: number, eur: number, usd: number): Price[] => [
+  { currency_code: "inr", amount: inr },
+  { currency_code: "eur", amount: eur },
+  { currency_code: "usd", amount: usd },
+]
+
+export const catalog: ProductSpec[] = [
+  {
+    handle: "rainbow-striped-crochet-beanie",
+    title: "Rainbow Striped Crochet Winter Beanie",
+    subtitle: "Handmade multicolour wool-blend cap",
+    description: [
+      "A cheerful handmade crochet beanie worked in bold rainbow stripes: red, yellow, green, sky blue and navy, each separated by crisp white bands, finished with a deep purple ribbed brim. Soft, stretchy and snug, it's made to keep you warm through winter in style.",
+      "Crocheted by hand, so every piece is slightly unique. Hand wash cold, reshape and dry flat.",
+      "",
+      "- Handmade crochet construction",
+      "- Fold-up ribbed brim for a snug fit",
+      "- Colour-blocked stripes, great for kids and adults",
+      "- Hand wash cold, dry flat",
+    ].join("\n"),
+    images: ["images/winter_cap_1.png"],
+    type: "Winter Cap",
+    collection: { title: "Winter 2026", handle: "winter-2026" },
+    category: { name: "Caps & Beanies", handle: "caps-beanies" },
+    tags: ["beanie", "winter cap", "crochet", "handmade", "striped", "rainbow", "woolen", "unisex"],
+    material: "Acrylic wool-blend yarn",
+    originCountry: "IN",
+    hsCode: "650500",
+    weight: 100,
+    length: 25,
+    width: 20,
+    height: 2,
+    optionTitle: "Size",
+    variants: [{ value: "Free Size", sku: "CAP-BEANIE-RAINBOW-OS", stock: 10 }],
+    prices: STANDARD_PRICES(499, 6, 7),
+  },
+
+  // ---- Add more products below by copying the block above. -------------------------
+]
