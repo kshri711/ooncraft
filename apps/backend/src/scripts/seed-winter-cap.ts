@@ -7,6 +7,7 @@ import {
 import {
   createInventoryLevelsWorkflow,
   createProductsWorkflow,
+  uploadFilesWorkflow,
 } from "@medusajs/medusa/core-flows";
 import fs from "node:fs";
 import path from "node:path";
@@ -103,18 +104,40 @@ export default async function seedWinterCap({ container }: ExecArgs) {
   if (!fs.existsSync(source)) {
     throw new Error(`Image not found: ${source}`);
   }
-  const staticDir = path.join(process.cwd(), "static");
-  fs.mkdirSync(staticDir, { recursive: true });
   const baseName = path.basename(source);
-  let staticName = fs
-    .readdirSync(staticDir)
-    .find((f) => f.endsWith(`-${baseName}`));
-  if (!staticName) {
-    staticName = `${Date.now()}-${baseName}`;
-    fs.copyFileSync(source, path.join(staticDir, staticName));
+  let imageUrl: string;
+
+  if (process.env.S3_BUCKET) {
+    // Production: upload through Medusa's file module (S3 / Supabase / R2).
+    const {
+      result: [uploaded],
+    } = await uploadFilesWorkflow(container).run({
+      input: {
+        files: [
+          {
+            filename: baseName,
+            mimeType: "image/png",
+            content: fs.readFileSync(source).toString("base64"),
+            access: "public",
+          },
+        ],
+      },
+    });
+    imageUrl = uploaded.url;
+  } else {
+    // Local development: copy into backend/static (served by the local file provider).
+    const staticDir = path.join(process.cwd(), "static");
+    fs.mkdirSync(staticDir, { recursive: true });
+    let staticName = fs
+      .readdirSync(staticDir)
+      .find((f) => f.endsWith(`-${baseName}`));
+    if (!staticName) {
+      staticName = `${Date.now()}-${baseName}`;
+      fs.copyFileSync(source, path.join(staticDir, staticName));
+    }
+    const backendUrl = (process.env.BACKEND_URL || "http://localhost:9000").replace(/\/$/, "");
+    imageUrl = `${backendUrl}/static/${staticName}`;
   }
-  const backendUrl = (process.env.BACKEND_URL || "http://localhost:9000").replace(/\/$/, "");
-  const imageUrl = `${backendUrl}/static/${staticName}`;
   logger.info(`Image available at ${imageUrl}`);
 
   // ---- 2. Type

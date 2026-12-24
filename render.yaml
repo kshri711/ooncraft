@@ -1,0 +1,48 @@
+# Render Blueprint for the Ooncraft backend (Medusa API + Admin).
+# Values marked `sync: false` are asked for in the Render dashboard and are never stored in git.
+services:
+  - type: web
+    name: ooncraft-backend
+    runtime: node
+    plan: free
+    rootDir: apps/backend
+    # --legacy-peer-deps: @medusajs/ui 4.1.15 vs 4.1.17 peer conflict (harmless, admin is prebuilt)
+    buildCommand: npm install --legacy-peer-deps && npm run build && cd .medusa/server && npm install --legacy-peer-deps
+    # predeploy = `medusa db:migrate`, runs before every start. Memory cap keeps us under the 512 MB free limit.
+    startCommand: cd .medusa/server && npm run predeploy && NODE_OPTIONS=--max-old-space-size=400 npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false # https://<this service>.onrender.com
+      - key: STORE_CORS
+        sync: false # https://<your storefront>.vercel.app
+      - key: ADMIN_CORS
+        sync: false # https://<this service>.onrender.com
+      - key: AUTH_CORS
+        sync: false # https://<this service>.onrender.com,https://<your storefront>.vercel.app
+      - key: STOREFRONT_URL
+        sync: false # https://<your storefront>.vercel.app
+      - key: REVALIDATION_SECRET
+        sync: false # must equal the storefront's REVALIDATION_SECRET
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_FILE_URL
+        sync: false

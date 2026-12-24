@@ -62,3 +62,7 @@ apps/backend/static/
 # Claude local settings
 .claude/settings.local.json
 *.tsbuildinfo
+
+# Any other env file (production/neon etc.), but keep the templates
+**/.env.*
+!**/.env.template

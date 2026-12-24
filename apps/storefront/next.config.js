@@ -9,6 +9,15 @@ const S3_HOSTNAME = process.env.MEDUSA_CLOUD_S3_HOSTNAME
 const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
 
 /**
+ * Image host(s) for product photos (Supabase Storage, R2, backend, ...).
+ * Comma-separated hostnames in NEXT_PUBLIC_IMAGE_HOSTNAMES, e.g. "abc.supabase.co".
+ */
+const EXTRA_IMAGE_HOSTS = (process.env.NEXT_PUBLIC_IMAGE_HOSTNAMES || "")
+  .split(",")
+  .map((h) => h.trim())
+  .filter(Boolean)
+
+/**
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
@@ -39,6 +48,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "*.s3.amazonaws.com",
       },
+      ...EXTRA_IMAGE_HOSTS.map((hostname) => ({
+        protocol: "https",
+        hostname,
+      })),
       ...(S3_HOSTNAME && S3_PATHNAME
         ? [
             {
