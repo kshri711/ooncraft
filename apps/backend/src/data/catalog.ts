@@ -93,5 +93,40 @@ export const catalog: ProductSpec[] = [
     prices: STANDARD_PRICES(499, 6, 7),
   },
 
+  {
+    handle: "pink-speckled-crochet-baby-dress",
+    title: "Pink Speckled Crochet Baby Dress",
+    subtitle: "Handmade baby frock with pearl buttons & fluffy trim",
+    description: [
+      "A sweet handmade crochet frock for little ones, worked in soft baby-pink yarn flecked with berry-red speckles. The textured yoke closes with three pearl-pink buttons and a satin ribbon bow, and the airy shell-stitch skirt flows into a fluffy white hem with a bright orange-red stripe, repeated on the short sleeve cuffs. Two hand-made yarn flowers, one pink and one red, finish the front.",
+      "Crocheted entirely by hand, so every dress is slightly unique. A lovely gift for birthdays, festive occasions and photoshoots.",
+      "",
+      "- Handmade crochet construction, soft on delicate skin",
+      "- Pearl-style buttons and satin ribbon bow at the yoke",
+      "- Fluffy white trim with orange-red stripe on hem and sleeves",
+      "- Hand-made yarn flower accents",
+      "- Hand wash cold, reshape and dry flat",
+    ].join("\n"),
+    images: ["images/pink_baby_dress_1.webp"],
+    type: "Baby Dress",
+    collection: { title: "Winter 2026", handle: "winter-2026" },
+    category: { name: "Baby Wear", handle: "baby-wear" },
+    tags: ["baby dress", "frock", "crochet", "handmade", "pink", "girls", "baby gift", "festive", "woolen"],
+    material: "Soft acrylic wool-blend yarn",
+    originCountry: "IN",
+    hsCode: "611130",
+    weight: 150,
+    length: 35,
+    width: 30,
+    height: 3,
+    optionTitle: "Size",
+    variants: [
+      { value: "0-6 Months", sku: "DRESS-BABY-PINK-0-6M", stock: 3 },
+      { value: "6-12 Months", sku: "DRESS-BABY-PINK-6-12M", stock: 3 },
+      { value: "1-2 Years", sku: "DRESS-BABY-PINK-1-2Y", stock: 3 },
+    ],
+    prices: STANDARD_PRICES(1199, 13, 14),
+  },
+
   // ---- Add more products below by copying the block above. -------------------------
 ]

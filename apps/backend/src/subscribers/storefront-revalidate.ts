@@ -39,6 +39,16 @@ export default async function storefrontRevalidateHandler({
     "product-collection.created": ["collections", "products"],
     "product-collection.updated": ["collections", "products"],
     "product-collection.deleted": ["collections", "products"],
+    // Sizes/variants, prices and stock edited on their own (e.g. only a price in Admin)
+    "product-variant.created": ["products"],
+    "product-variant.updated": ["products"],
+    "product-variant.deleted": ["products"],
+    "pricing.price.created": ["products"],
+    "pricing.price.updated": ["products"],
+    "pricing.price.deleted": ["products"],
+    "inventory.inventory-level.created": ["products"],
+    "inventory.inventory-level.updated": ["products"],
+    "inventory.inventory-level.deleted": ["products"],
   }
 
   const tags = tagsMap[event.name] ?? ["products"]
@@ -56,5 +66,14 @@ export const config: SubscriberConfig = {
     "product-collection.created",
     "product-collection.updated",
     "product-collection.deleted",
+    "product-variant.created",
+    "product-variant.updated",
+    "product-variant.deleted",
+    "pricing.price.created",
+    "pricing.price.updated",
+    "pricing.price.deleted",
+    "inventory.inventory-level.created",
+    "inventory.inventory-level.updated",
+    "inventory.inventory-level.deleted",
   ],
 }
