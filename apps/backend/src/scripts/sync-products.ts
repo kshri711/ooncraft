@@ -186,7 +186,7 @@ export default async function syncProducts({ container }: ExecArgs) {
               length: spec.length,
               width: spec.width,
               height: spec.height,
-              metadata: { source_images: hash },
+              metadata: { source_images: hash, colours: spec.colours },
               options: [{ title: spec.optionTitle, values: spec.variants.map((v) => v.value) }],
               variants: spec.variants.map((v) => ({
                 title: v.value,
@@ -252,6 +252,13 @@ export default async function syncProducts({ container }: ExecArgs) {
           update.metadata = { ...(e.metadata ?? {}), source_images: hash }
         }
       }
+    }
+
+    // colours (used by the shop's Colour filter) live in product metadata
+    const haveColours = JSON.stringify(e.metadata?.colours ?? [])
+    if (haveColours !== JSON.stringify(spec.colours)) {
+      update.metadata = { ...(update.metadata ?? e.metadata ?? {}), colours: spec.colours }
+      changes.push("colours")
     }
 
     // variants: prices of existing SKUs; brand-new SKUs get created

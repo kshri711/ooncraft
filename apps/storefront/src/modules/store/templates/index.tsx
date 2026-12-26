@@ -1,8 +1,8 @@
 import { Suspense } from "react"
 
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { ProductFilters } from "@lib/util/product-filters"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import FilterDrawer from "@modules/store/components/filter-drawer"
+import FilterToolbar from "@modules/store/components/filter-toolbar"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 import PaginatedProducts from "./paginated-products"
@@ -11,12 +11,12 @@ const StoreTemplate = ({
   sortBy,
   page,
   countryCode,
-  optionValueIds,
+  filters,
 }: {
   sortBy?: SortOptions
   page?: string
   countryCode: string
-  optionValueIds?: OptionValueIds
+  filters?: ProductFilters
 }) => {
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
@@ -35,12 +35,7 @@ const StoreTemplate = ({
         </div>
       </div>
 
-      {/* Toolbar: filter trigger + result count */}
-      <div className="border-b border-ooncraft-wool/20 bg-ooncraft-cream">
-        <div className="content-container py-3 flex items-center gap-4">
-          <FilterDrawer sortBy={sort} />
-        </div>
-      </div>
+      <FilterToolbar sortBy={sort} countryCode={countryCode} />
 
       {/* Products grid */}
       <div
@@ -52,7 +47,7 @@ const StoreTemplate = ({
             sortBy={sort}
             page={pageNumber}
             countryCode={countryCode}
-            optionValueIds={optionValueIds}
+            filters={filters}
           />
         </Suspense>
       </div>

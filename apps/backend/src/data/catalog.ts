@@ -41,6 +41,8 @@ export type ProductSpec = {
   collection: { title: string; handle: string }
   category: { name: string; handle: string }
   tags: string[]
+  /** Main colours of the piece, used by the shop's "Colour" filter (keep the same spelling across products). */
+  colours: string[]
   material?: string
   originCountry?: string
   hsCode?: string
@@ -81,6 +83,7 @@ export const catalog: ProductSpec[] = [
     collection: { title: "Winter 2026", handle: "winter-2026" },
     category: { name: "Caps & Beanies", handle: "caps-beanies" },
     tags: ["beanie", "winter cap", "crochet", "handmade", "striped", "rainbow", "woolen", "unisex"],
+    colours: ["Multicolour","Red","Yellow","Green","Blue","White","Purple"],
     material: "Wool yarn (sourced from Delhi, Kashmir & Himachal Pradesh)",
     originCountry: "IN",
     hsCode: "650500",
@@ -112,6 +115,7 @@ export const catalog: ProductSpec[] = [
     collection: { title: "Winter 2026", handle: "winter-2026" },
     category: { name: "Baby Wear", handle: "baby-wear" },
     tags: ["baby dress", "frock", "crochet", "handmade", "pink", "girls", "baby gift", "festive", "woolen"],
+    colours: ["Pink","Red","White","Orange"],
     material: "Soft wool yarn (sourced from Delhi, Kashmir & Himachal Pradesh)",
     originCountry: "IN",
     hsCode: "611130",
@@ -147,6 +151,7 @@ export const catalog: ProductSpec[] = [
     collection: { title: "Winter 2026", handle: "winter-2026" },
     category: { name: "Bags & Pouches", handle: "bags-pouches" },
     tags: ["clutch", "pouch", "wristlet", "crochet", "handmade", "pink", "turquoise", "gift", "accessory"],
+    colours: ["Pink","Turquoise"],
     material: "Chunky wool yarn (sourced from Delhi, Kashmir & Himachal Pradesh)",
     originCountry: "IN",
     hsCode: "420222",
@@ -179,6 +184,7 @@ export const catalog: ProductSpec[] = [
     collection: { title: "Winter 2026", handle: "winter-2026" },
     category: { name: "Baby Wear", handle: "baby-wear" },
     tags: ["baby dress", "frock", "crochet", "handmade", "yellow", "red", "girls", "baby gift", "festive", "lace"],
+    colours: ["Yellow","Red","Blue"],
     material: "Soft wool yarn (sourced from Delhi, Kashmir & Himachal Pradesh)",
     originCountry: "IN",
     hsCode: "611130",
@@ -213,6 +219,7 @@ export const catalog: ProductSpec[] = [
     collection: { title: "Winter 2026", handle: "winter-2026" },
     category: { name: "Gifts & Decor", handle: "gifts-decor" },
     tags: ["heart", "hanging", "bag charm", "crochet", "handmade", "red", "gift", "valentine", "decor", "keepsake"],
+    colours: ["Red"],
     material: "Wool yarn (sourced from Delhi, Kashmir & Himachal Pradesh) with sparkle-yarn trim, polyfill stuffing",
     originCountry: "IN",
     hsCode: "630790",

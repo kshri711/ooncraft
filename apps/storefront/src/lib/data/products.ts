@@ -1,7 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { filterProducts, NO_FILTERS, ProductFilters } from "@lib/util/product-filters"
 import { sortProducts } from "@lib/util/sort-products"
 import { HttpTypes } from "@medusajs/types"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -70,7 +70,7 @@ export const listProducts = async ({
           offset,
           region_id: region?.id,
           fields:
-            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,",
+            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,*categories",
           ...queryParams,
         },
         headers,
@@ -101,40 +101,35 @@ export const listProductsWithSort = async ({
   queryParams,
   sortBy = "created_at",
   countryCode,
-  optionValueIds,
+  filters = NO_FILTERS,
 }: {
   page?: number
   queryParams?: ProductListQueryParams
   sortBy?: SortOptions
   countryCode: string
-  optionValueIds?: OptionValueIds
+  filters?: ProductFilters
 }): Promise<{
   response: { products: HttpTypes.StoreProduct[]; count: number }
   nextPage: number | null
   queryParams?: ProductListQueryParams
 }> => {
   const limit = queryParams?.limit || 12
-  const optionFilters = Array.from(
-    new Set((optionValueIds || []).filter(Boolean))
-  )
-
   const {
     response: { products },
   } = await listProducts({
     pageParam: 0,
     queryParams: {
       ...queryParams,
-      ...(optionFilters.length ? { option_value_id: optionFilters } : {}),
       limit: 100,
     },
     countryCode,
   })
 
-  const sortedProducts = sortProducts(products, sortBy)
+  const sortedProducts = sortProducts(filterProducts(products, filters), sortBy)
 
   const pageParam = (page - 1) * limit
 
-  const filteredCount = products.length
+  const filteredCount = sortedProducts.length
 
   const nextPage = filteredCount > pageParam + limit ? pageParam + limit : null
 

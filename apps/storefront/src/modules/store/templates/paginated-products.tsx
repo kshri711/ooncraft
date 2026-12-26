@@ -1,6 +1,6 @@
 import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { NO_FILTERS, ProductFilters } from "@lib/util/product-filters"
 import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -22,7 +22,7 @@ export default async function PaginatedProducts({
   categoryId,
   productsIds,
   countryCode,
-  optionValueIds,
+  filters = NO_FILTERS,
 }: {
   sortBy?: SortOptions
   page: number
@@ -30,7 +30,7 @@ export default async function PaginatedProducts({
   categoryId?: string
   productsIds?: string[]
   countryCode: string
-  optionValueIds?: OptionValueIds
+  filters?: ProductFilters
 }) {
   const queryParams: PaginatedProductsParams = {
     limit: 12,
@@ -65,7 +65,7 @@ export default async function PaginatedProducts({
     queryParams,
     sortBy,
     countryCode,
-    optionValueIds,
+    filters,
   })
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)

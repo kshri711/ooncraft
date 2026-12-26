@@ -1,16 +1,28 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useSearchParams } from "next/navigation"
+import { FilterFacets, parseProductFilters } from "@lib/util/product-filters"
 import { XMark } from "@medusajs/icons"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 type FilterDrawerProps = {
   sortBy: SortOptions
+  facets: FilterFacets
+  hideCategory?: boolean
 }
 
-export default function FilterDrawer({ sortBy }: FilterDrawerProps) {
+export default function FilterDrawer({
+  sortBy,
+  facets,
+  hideCategory,
+}: FilterDrawerProps) {
   const [open, setOpen] = useState(false)
+  const searchParams = useSearchParams()
+  const selected = parseProductFilters(searchParams)
+  const activeCount =
+    (hideCategory ? 0 : selected.categories.length) + selected.colours.length
 
   // Prevent body scroll while drawer is open
   useEffect(() => {
@@ -47,6 +59,11 @@ export default function FilterDrawer({ sortBy }: FilterDrawerProps) {
           <line x1="11" y1="18" x2="13" y2="18" />
         </svg>
         Filter &amp; Sort
+        {activeCount > 0 && (
+          <span className="text-[10px] bg-ooncraft-bark text-ooncraft-cream rounded-full px-1.5 py-0.5 leading-none">
+            {activeCount}
+          </span>
+        )}
       </button>
 
       {/* Backdrop */}
@@ -87,7 +104,11 @@ export default function FilterDrawer({ sortBy }: FilterDrawerProps) {
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto px-6 py-4 no-scrollbar">
-          <RefinementList sortBy={sortBy} />
+          <RefinementList
+            sortBy={sortBy}
+            facets={facets}
+            hideCategory={hideCategory}
+          />
         </div>
 
         {/* Footer */}

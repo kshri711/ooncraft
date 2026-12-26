@@ -1,35 +1,49 @@
 import { Suspense } from "react"
 
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@modules/store/components/refinement-list"
+import FilterToolbar from "@modules/store/components/filter-toolbar"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import PaginatedProducts from "@modules/store/templates/paginated-products"
 import { HttpTypes } from "@medusajs/types"
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { ProductFilters } from "@lib/util/product-filters"
 
 export default function CollectionTemplate({
   sortBy,
   collection,
   page,
   countryCode,
-  optionValueIds,
+  filters,
 }: {
   sortBy?: SortOptions
   collection: HttpTypes.StoreCollection
   page?: string
   countryCode: string
-  optionValueIds?: OptionValueIds
+  filters?: ProductFilters
 }) {
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
 
   return (
-    <div className="flex flex-col small:flex-row small:items-start py-6 content-container">
-      <RefinementList sortBy={sort} hideOptionsPicker />
-      <div className="w-full">
-        <div className="mb-8 text-2xl-semi">
-          <h1>{collection.title}</h1>
+    <>
+      {/* Page header (same look as the shop page) */}
+      <div className="bg-ooncraft-linen border-b border-ooncraft-wool/20">
+        <div className="content-container py-10">
+          <p className="text-xs uppercase tracking-widest text-ooncraft-bark font-semibold mb-2">
+            Collection
+          </p>
+          <h1 className="section-heading" data-testid="collection-page-title">
+            {collection.title}
+          </h1>
         </div>
+      </div>
+
+      <FilterToolbar
+        sortBy={sort}
+        countryCode={countryCode}
+        collectionId={collection.id}
+      />
+
+      <div className="content-container py-8" data-testid="category-container">
         <Suspense
           fallback={
             <SkeletonProductGrid
@@ -42,10 +56,10 @@ export default function CollectionTemplate({
             page={pageNumber}
             collectionId={collection.id}
             countryCode={countryCode}
-            optionValueIds={optionValueIds}
+            filters={filters}
           />
         </Suspense>
       </div>
-    </div>
+    </>
   )
 }

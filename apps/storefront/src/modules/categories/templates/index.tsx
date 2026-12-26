@@ -3,25 +3,25 @@ import { Suspense } from "react"
 
 import InteractiveLink from "@modules/common/components/interactive-link"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@modules/store/components/refinement-list"
+import FilterToolbar from "@modules/store/components/filter-toolbar"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import PaginatedProducts from "@modules/store/templates/paginated-products"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { ProductFilters } from "@lib/util/product-filters"
 
 export default function CategoryTemplate({
   category,
   sortBy,
   page,
   countryCode,
-  optionValueIds,
+  filters,
 }: {
   category: HttpTypes.StoreProductCategory
   sortBy?: SortOptions
   page?: string
   countryCode: string
-  optionValueIds?: OptionValueIds
+  filters?: ProductFilters
 }) {
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
@@ -44,12 +44,14 @@ export default function CategoryTemplate({
       className="flex flex-col small:flex-row small:items-start py-6 content-container"
       data-testid="category-container"
     >
-      <RefinementList
-        sortBy={sort}
-        data-testid="sort-by-container"
-        hideOptionsPicker
-      />
       <div className="w-full">
+        <div className="mb-6 -mx-px">
+          <FilterToolbar
+            sortBy={sort}
+            countryCode={countryCode}
+            categoryId={category.id}
+          />
+        </div>
         <div className="flex flex-row mb-8 text-2xl-semi gap-4">
           {parents &&
             parents.map((parent) => (
@@ -96,7 +98,7 @@ export default function CategoryTemplate({
             page={pageNumber}
             categoryId={category.id}
             countryCode={countryCode}
-            optionValueIds={optionValueIds}
+            filters={filters}
           />
         </Suspense>
       </div>
