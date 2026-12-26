@@ -34,11 +34,18 @@ export default async function Home(props: {
     <>
       <CollectionBar collections={collections} />
       <FeaturedGrid region={region} />
-      <div>
-        <ul className="flex flex-col divide-y divide-ooncraft-linen">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
+      {collections.length > 0 && (
+        <section className="mt-6 border-t border-ooncraft-linen">
+          <div className="content-container pt-10 pb-2">
+            <p className="text-xs uppercase tracking-widest text-ooncraft-bark font-semibold">
+              Collections
+            </p>
+          </div>
+          <ul className="flex flex-col divide-y divide-ooncraft-linen border-b border-ooncraft-linen">
+            <FeaturedProducts collections={collections} region={region} />
+          </ul>
+        </section>
+      )}
       <ValueProps />
     </>
   )
