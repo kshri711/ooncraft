@@ -2,12 +2,11 @@ import { listProducts } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CollectionCollage from "@modules/home/components/collection-collage"
-import ProductPreview from "@modules/products/components/product-preview"
 
 /**
- * One collapsible row of the "Collections" list on the home page.
- * Closed: just the collection name + item count. Open: that collection's products.
- * Uses a native <details> element, so it needs no client-side JavaScript.
+ * One row of the "Collections" list on the home page: a collage of the collection's
+ * pictures, its name and item count. The whole row is a link to the collection's own page,
+ * which shows all of its items.
  */
 export default async function ProductRail({
   collection,
@@ -22,7 +21,7 @@ export default async function ProductRail({
     regionId: region.id,
     queryParams: {
       collection_id: collection.id,
-      fields: "*variants.calculated_price",
+      fields: "id,thumbnail,*images",
     },
   })
 
@@ -33,8 +32,11 @@ export default async function ProductRail({
   const count = pricedProducts.length
 
   return (
-    <details className="group">
-      <summary className="content-container flex items-center justify-between gap-4 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden select-none">
+    <LocalizedClientLink
+      href={`/collections/${collection.handle}`}
+      className="group block hover:bg-ooncraft-linen/50 transition-colors duration-200"
+    >
+      <div className="content-container flex items-center justify-between gap-4 py-6">
         <div className="flex items-center gap-4 small:gap-6 min-w-0">
           <CollectionCollage
             products={pricedProducts}
@@ -47,10 +49,8 @@ export default async function ProductRail({
             </p>
           </div>
         </div>
-        <span
-          aria-hidden="true"
-          className="flex-none flex items-center justify-center w-10 h-10 rounded-full border border-ooncraft-bark/40 text-ooncraft-bark group-hover:bg-ooncraft-bark group-hover:text-ooncraft-cream transition-colors duration-200"
-        >
+        <span className="flex-none flex items-center gap-2 text-sm font-medium text-ooncraft-bark group-hover:text-ooncraft-forest transition-colors">
+          <span className="hidden small:inline">View collection</span>
           <svg
             width="18"
             height="18"
@@ -58,31 +58,13 @@ export default async function ProductRail({
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="transition-transform duration-200 group-open:rotate-180"
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-x-1"
           >
-            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-      </summary>
-
-      <div className="content-container pb-12">
-        <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-4 small:gap-x-6 gap-y-10">
-          {pricedProducts.map((product) => (
-            <li key={product.id}>
-              <ProductPreview product={product} region={region} isFeatured />
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-8 text-center">
-          <LocalizedClientLink
-            href={`/collections/${collection.handle}`}
-            className="wool-btn-secondary text-sm"
-          >
-            View all {collection.title}
-          </LocalizedClientLink>
-        </div>
       </div>
-    </details>
+    </LocalizedClientLink>
   )
 }

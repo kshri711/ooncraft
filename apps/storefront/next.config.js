@@ -33,6 +33,14 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // There is no shopping cart or online checkout: orders are placed as custom-order enquiries.
+  async redirects() {
+    return [
+      { source: "/:countryCode/cart", destination: "/:countryCode/store", permanent: false },
+      { source: "/:countryCode/checkout", destination: "/:countryCode/store", permanent: false },
+      { source: "/:countryCode/account/addresses", destination: "/:countryCode/account", permanent: false },
+    ]
+  },
   images: {
     remotePatterns: [
       {

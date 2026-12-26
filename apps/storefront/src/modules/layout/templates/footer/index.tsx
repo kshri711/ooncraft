@@ -1,7 +1,6 @@
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import NewsletterSignup from "@modules/layout/components/newsletter-signup"
 
 export default async function Footer() {
   const { collections } = await listCollections({
@@ -11,23 +10,6 @@ export default async function Footer() {
 
   return (
     <footer className="bg-ooncraft-charcoal text-ooncraft-cream w-full">
-      {/* Newsletter strip */}
-      <div className="border-b border-ooncraft-stone/20">
-        <div className="content-container py-10 flex flex-col xsmall:flex-row items-start xsmall:items-center justify-between gap-6">
-          <div>
-            <p className="font-serif text-xl text-ooncraft-cream mb-1">
-              Join the Ooncraft community
-            </p>
-            <p className="text-sm text-ooncraft-stone">
-              Get new arrivals, care guides &amp; exclusive offers.
-            </p>
-          </div>
-          <div className="w-full xsmall:max-w-sm">
-            <NewsletterSignup />
-          </div>
-        </div>
-      </div>
-
       {/* Main footer grid */}
       <div className="content-container py-16">
         <div className="grid grid-cols-2 small:grid-cols-4 gap-10">
@@ -156,9 +138,9 @@ export default async function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-ooncraft-cream transition-colors">
-                  Track Your Order
-                </a>
+                <LocalizedClientLink href="/account/orders" className="hover:text-ooncraft-cream transition-colors">
+                  Track Your Orders
+                </LocalizedClientLink>
               </li>
               <li>
                 <LocalizedClientLink
@@ -181,7 +163,7 @@ export default async function Footer() {
             <p>This website is maintained by Horizon</p>
           </div>
           <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-ooncraft-cream transition-colors">Privacy Policy</a>
+            <LocalizedClientLink href="/privacy-policy" className="hover:text-ooncraft-cream transition-colors">Privacy Policy</LocalizedClientLink>
             <a href="#" className="hover:text-ooncraft-cream transition-colors">Terms of Service</a>
           </div>
         </div>

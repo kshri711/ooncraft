@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   contactEmail,
   contactPhone,
@@ -41,14 +42,19 @@ const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "Custom / Provide measur
 export default function OrderForm({
   defaultProduct = "",
   defaultCategory = "",
+  ticket = "",
+  prefill,
 }: {
   defaultProduct?: string
   defaultCategory?: string
+  /** Set when the customer is signed in: links the order to their account ("My Orders"). */
+  ticket?: string
+  prefill?: { name?: string; email?: string; phone?: string }
 }) {
   const [form, setForm] = useState<FormState>({
-    name: "",
-    email: "",
-    phone: "",
+    name: prefill?.name ?? "",
+    email: prefill?.email ?? "",
+    phone: prefill?.phone ?? "",
     category: defaultCategory,
     referenceProduct: defaultProduct,
     useCase: "",
@@ -103,6 +109,7 @@ export default function OrderForm({
         method: "POST",
         headers: {
           "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "",
+          ...(ticket ? { "x-order-ticket": ticket } : {}),
         },
         body: fd,
       })
@@ -133,7 +140,7 @@ export default function OrderForm({
   }
 
   if (submitted) {
-    return <SuccessScreen name={form.name} reference={reference} />
+    return <SuccessScreen name={form.name} reference={reference} signedIn={!!ticket} />
   }
 
   return (
@@ -419,7 +426,7 @@ function inputClass(hasError: boolean) {
   ].join(" ")
 }
 
-function SuccessScreen({ name, reference }: { name: string; reference: string }) {
+function SuccessScreen({ name, reference, signedIn }: { name: string; reference: string; signedIn: boolean }) {
   return (
     <div className="flex flex-col items-center text-center gap-y-6 py-12">
       <div className="w-16 h-16 rounded-full bg-ooncraft-forest/10 flex items-center justify-center">
@@ -446,6 +453,11 @@ function SuccessScreen({ name, reference }: { name: string; reference: string })
           <p className="mt-3 text-sm text-ooncraft-stone">
             Your reference: <span className="font-semibold text-ooncraft-charcoal">{reference}</span>
           </p>
+        )}
+        {signedIn && (
+          <LocalizedClientLink href="/account/orders" className="wool-btn-primary text-sm mt-5">
+            View in My Orders
+          </LocalizedClientLink>
         )}
       </div>
 

@@ -1,8 +1,6 @@
 "use client"
 
-import Back from "@modules/common/icons/back"
 import FastDelivery from "@modules/common/icons/fast-delivery"
-import Refresh from "@modules/common/icons/refresh"
 
 import Accordion from "./accordion"
 import { HttpTypes } from "@medusajs/types"
@@ -18,7 +16,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
       component: <ProductInfoTab product={product} />,
     },
     {
-      label: "Shipping & Returns",
+      label: "Delivery & Care",
       component: <ShippingInfoTab />,
     },
   ]
@@ -52,7 +50,7 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
           </div>
           <div>
             <span className="font-semibold">Country of origin</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
+            <p>{product.origin_country ? (product.origin_country.toUpperCase() === "IN" ? "India" : product.origin_country) : "-"}</p>
           </div>
           <div>
             <span className="font-semibold">Type</span>
@@ -68,7 +66,7 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
             <span className="font-semibold">Dimensions</span>
             <p>
               {product.length && product.width && product.height
-                ? `${product.length}L x ${product.width}W x ${product.height}H`
+                ? `${product.length} x ${product.width} x ${product.height} cm (L x W x H)`
                 : "-"}
             </p>
           </div>
@@ -85,31 +83,19 @@ const ShippingInfoTab = () => {
         <div className="flex items-start gap-x-2">
           <FastDelivery />
           <div>
-            <span className="font-semibold">Fast delivery</span>
+            <span className="font-semibold">Made to order</span>
             <p className="max-w-sm">
-              Your package will arrive in 3-5 business days at your pick up
-              location or in the comfort of your home.
+              Every piece is handmade after you place your enquiry. We confirm the price,
+              the delivery time and any shipping cost with you before we begin.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
-          <Refresh />
+          <FastDelivery />
           <div>
-            <span className="font-semibold">Simple exchanges</span>
+            <span className="font-semibold">Care</span>
             <p className="max-w-sm">
-              Is the fit not quite right? No worries - we&apos;ll exchange your
-              product for a new one.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-x-2">
-          <Back />
-          <div>
-            <span className="font-semibold">Easy returns</span>
-            <p className="max-w-sm">
-              Just return your product and we&apos;ll refund your money. No
-              questions asked – we&apos;ll do our best to make sure your return
-              is hassle-free.
+              Hand wash cold with a mild detergent, gently reshape and dry flat in the shade.
             </p>
           </div>
         </div>

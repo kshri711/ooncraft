@@ -7,7 +7,7 @@ const props = [
       </svg>
     ),
     title: "Handcrafted Quality",
-    desc: "Artisan-made with 100% natural fibres",
+    desc: "Hand-crocheted in wool sourced from Delhi, Kashmir & Himachal Pradesh",
   },
   {
     icon: (
@@ -16,8 +16,8 @@ const props = [
         <rect x="3" y="3" width="18" height="18" rx="2" strokeLinecap="round"/>
       </svg>
     ),
-    title: "Easy Returns",
-    desc: "30-day hassle-free returns",
+    title: "Made to Order",
+    desc: "Crafted around your size, colours and occasion",
   },
   {
     icon: (
@@ -25,8 +25,8 @@ const props = [
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     ),
-    title: "Secure Checkout",
-    desc: "Encrypted & safe payments",
+    title: "Quote First",
+    desc: "Price and details confirmed with you before we begin",
   },
 ]
 

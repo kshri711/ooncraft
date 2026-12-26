@@ -2,11 +2,18 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { uploadFilesWorkflow } from "@medusajs/medusa/core-flows"
 import { emailEnabled, looksLikeEmail, notifyOwnerAndCustomer, ownerEmail } from "../../../lib/notify"
+import { verifyOrderTicket } from "../../../lib/order-ticket"
+import { serializeOrder } from "../../../lib/custom-orders"
+import { CUSTOM_ORDER_MODULE } from "../../../modules/custom-order"
+import type CustomOrderModuleService from "../../../modules/custom-order/service"
 
 /**
  * POST /store/custom-orders  (multipart/form-data)
  * Receives the storefront's "Place a Custom Order" form, stores the reference photos in the
- * file storage, and e-mails the owner (always) and the customer (if they gave an e-mail).
+ * file storage, saves the enquiry (so the customer can follow it under "My Orders"), and
+ * e-mails the owner (always) and the customer (if they gave an e-mail).
+ *
+ * GET /store/custom-orders  (signed-in customer) lists that customer's saved orders.
  */
 
 const LIMITS: Record<string, number> = {
@@ -109,6 +116,29 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const reference = `OC-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+  // Save the enquiry. A failure here must not lose the enquiry: the e-mail below still goes out.
+  const customerId = verifyOrderTicket(req.headers["x-order-ticket"])
+  try {
+    const svc = req.scope.resolve<CustomOrderModuleService>(CUSTOM_ORDER_MODULE)
+    await svc.createCustomOrders({
+      reference,
+      customer_id: customerId,
+      name: f.name,
+      email: f.email || null,
+      phone: f.phone || null,
+      category: f.category,
+      reference_product: f.referenceProduct || null,
+      use_case: f.useCase || null,
+      recipient_name: f.recipientName || null,
+      recipient_age: f.recipientAge || null,
+      desired_size: f.desiredSize || null,
+      description: f.description || null,
+      image_urls: { urls: imageUrls },
+    })
+  } catch (e: any) {
+    logger.error(`Custom order ${reference} could NOT be saved: ${e?.message}`)
+  }
+
   const data = {
     reference,
     ...f,
@@ -132,4 +162,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     logger.error(`Custom order ${reference} could NOT be emailed: ${e?.message}. Details: ${JSON.stringify({ ...data, imageUrls })}`)
     return res.status(502).json({ message: "We could not send your enquiry. Please try again, or contact us directly." })
   }
+}
+
+/** GET /store/custom-orders: the signed-in customer's orders, newest first. */
+export async function GET(req: MedusaRequest, res: MedusaResponse) {
+  const customerId = (req as any).auth_context?.actor_id as string | undefined
+  if (!customerId) return res.status(401).json({ message: "Please sign in." })
+  const svc = req.scope.resolve<CustomOrderModuleService>(CUSTOM_ORDER_MODULE)
+  const orders = await svc.listCustomOrders({ customer_id: customerId }, { order: { created_at: "DESC" }, take: 100 })
+  return res.status(200).json({ orders: orders.map(serializeOrder) })
 }

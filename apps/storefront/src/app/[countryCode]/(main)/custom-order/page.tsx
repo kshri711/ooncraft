@@ -1,5 +1,7 @@
 import { Metadata } from "next"
 import OrderForm from "@modules/custom-order/components/order-form"
+import { retrieveCustomer } from "@lib/data/customer"
+import { createOrderTicket } from "@lib/data/custom-orders"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   contactEmail,
@@ -22,6 +24,17 @@ export default async function CustomOrderPage({ searchParams }: Props) {
   const params = await searchParams
   const defaultProduct = params.product ?? ""
   const defaultCategory = params.category ?? ""
+
+  // Signed-in customers get their details pre-filled and the order is saved under "My Orders".
+  const customer = await retrieveCustomer().catch(() => null)
+  const ticket = customer ? (await createOrderTicket()) ?? "" : ""
+  const prefill = customer
+    ? {
+        name: [customer.first_name, customer.last_name].filter(Boolean).join(" "),
+        email: customer.email ?? "",
+        phone: customer.phone ?? "",
+      }
+    : undefined
 
   return (
     <>
@@ -47,9 +60,20 @@ export default async function CustomOrderPage({ searchParams }: Props) {
 
           {/* Form */}
           <div className="bg-white rounded-2xl border border-ooncraft-wool/20 p-6 small:p-10">
+            {!customer && (
+              <p className="mb-6 rounded-lg bg-ooncraft-linen px-4 py-3 text-sm text-ooncraft-charcoal">
+                Want to follow this order under <strong>My Orders</strong>?{" "}
+                <LocalizedClientLink href="/account" className="underline text-ooncraft-bark">
+                  Sign in or create an account
+                </LocalizedClientLink>{" "}
+                first. You can also place it as a guest.
+              </p>
+            )}
             <OrderForm
               defaultProduct={defaultProduct}
               defaultCategory={defaultCategory}
+              ticket={ticket}
+              prefill={prefill}
             />
           </div>
 

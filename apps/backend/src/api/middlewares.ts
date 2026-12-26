@@ -1,4 +1,4 @@
-import { defineMiddlewares } from "@medusajs/framework/http"
+import { authenticate, defineMiddlewares } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import multer from "multer"
 
@@ -34,6 +34,22 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/store/custom-orders",
       middlewares: [parseCustomOrderUpload],
+    },
+    // Signed-in customers only: their own saved orders and the order-form ticket.
+    {
+      method: ["GET"],
+      matcher: "/store/custom-orders",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
+    {
+      method: ["GET"],
+      matcher: "/store/custom-orders/:id",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/custom-orders/ticket",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
     },
   ],
 })

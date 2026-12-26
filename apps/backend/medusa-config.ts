@@ -43,6 +43,8 @@ module.exports = defineConfig({
     },
   },
   modules: [
+    // Saved custom-order enquiries (shown to customers under "My Orders", managed in Admin).
+    { resolve: './src/modules/custom-order' },
     ...(useS3
     ? [
         {

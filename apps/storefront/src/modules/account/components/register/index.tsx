@@ -21,11 +21,10 @@ const Register = ({ setCurrentView }: Props) => {
       data-testid="register-page"
     >
       <h1 className="font-serif text-2xl text-ooncraft-charcoal mb-4">
-        Become a Ooncraft Member
+        Create your account
       </h1>
       <p className="text-center text-sm text-ooncraft-stone mb-4">
-        Create your Ooncraft profile and get access to an enhanced shopping
-        experience with exclusive member benefits.
+        Create an Ooncraft account to follow your custom orders and see their status. We only ask for the details we need to contact you.
       </p>
       {message?.state === "verification_required" && (
         <div
@@ -81,24 +80,14 @@ const Register = ({ setCurrentView }: Props) => {
           data-testid="register-error"
         />
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          By creating an account, you agree to Ooncraft&apos;s{" "}
-          <LocalizedClientLink
-            href="/content/privacy-policy"
-            className="underline"
-          >
+          By creating an account, you agree to how we use your details as described in our{" "}
+          <LocalizedClientLink href="/privacy-policy" className="underline">
             Privacy Policy
-          </LocalizedClientLink>{" "}
-          and{" "}
-          <LocalizedClientLink
-            href="/content/terms-of-use"
-            className="underline"
-          >
-            Terms of Use
           </LocalizedClientLink>
           .
         </span>
         <SubmitButton className="w-full mt-6" data-testid="register-button">
-          Join
+          Create account
         </SubmitButton>
       </form>
       <span className="text-center text-ui-fg-base text-small-regular mt-6">

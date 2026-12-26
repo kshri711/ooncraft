@@ -1,12 +1,9 @@
-import { Suspense } from "react"
-
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import { listRegions } from "@lib/data/regions"
 import { listCollections } from "@lib/data/collections"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
@@ -72,19 +69,13 @@ export default async function Nav() {
                 Account
               </LocalizedClientLink>
             </div>
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="hover:text-ooncraft-bark flex gap-2 text-sm"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                >
-                  Cart (0)
-                </LocalizedClientLink>
-              }
+            <LocalizedClientLink
+              href="/account/orders"
+              className="text-sm text-ooncraft-stone hover:text-ooncraft-bark transition-colors duration-200 whitespace-nowrap"
+              data-testid="nav-orders-link"
             >
-              <CartButton />
-            </Suspense>
+              My Orders
+            </LocalizedClientLink>
           </div>
         </nav>
       </header>

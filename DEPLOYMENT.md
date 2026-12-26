@@ -128,3 +128,11 @@ npm run catalog:sync -- local            # or: prod
 - Prices are stored in major units (499 = ₹499).
 - Local dev DB is still named `woolcraft` and the folder is `woolcraft-store`; that is intentional (renaming would break the local setup).
 - Seed leftovers ("Medusa" demo products, categories Shirts/Sweatshirts/Pants/Merch) exist locally; delete in Admin if not wanted. A fresh Neon DB gets them again from `initial-data-seed.ts`.
+
+## Custom orders ("My Orders")
+
+Every "Place a Custom Order" enquiry is now saved in the database (table `custom_order`) as well as e-mailed.
+
+- **Customers** who are signed in when they place an order see it under **My Orders** (status, price, message from us, their photos). Guests can still order; those enquiries are only e-mailed and appear in Admin, not in a customer's My Orders.
+- **Owner:** Admin portal → **Custom Orders** (left menu, under Extensions). Change the status, type the confirmed price (e.g. `₹1,299`) and a note; the customer sees them on the website straight away.
+- **Deploying:** the new table is created automatically. The Render start command runs `db:migrate` on every boot, so after the new image is built, use Manual Deploy → *Deploy latest reference* once.

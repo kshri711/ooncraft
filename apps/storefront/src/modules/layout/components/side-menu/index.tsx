@@ -15,6 +15,7 @@ const SideMenuItems = {
   Home: "/",
   "Shop All": "/store",
   "Place an Order": "/custom-order",
+  "My Orders": "/account/orders",
   Account: "/account",
 }
 
