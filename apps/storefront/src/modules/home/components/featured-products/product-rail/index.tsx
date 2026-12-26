@@ -1,6 +1,7 @@
 import { listProducts } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import CollectionCollage from "@modules/home/components/collection-collage"
 import ProductPreview from "@modules/products/components/product-preview"
 
 /**
@@ -34,11 +35,17 @@ export default async function ProductRail({
   return (
     <details className="group">
       <summary className="content-container flex items-center justify-between gap-4 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden select-none">
-        <div className="section-heading-accent">
-          <h3 className="section-heading">{collection.title}</h3>
-          <p className="text-sm text-ooncraft-stone mt-1">
-            {count} {count === 1 ? "item" : "items"}
-          </p>
+        <div className="flex items-center gap-4 small:gap-6 min-w-0">
+          <CollectionCollage
+            products={pricedProducts}
+            className="flex-none w-20 h-20 small:w-28 small:h-28"
+          />
+          <div className="section-heading-accent min-w-0">
+            <h3 className="section-heading">{collection.title}</h3>
+            <p className="text-sm text-ooncraft-stone mt-1">
+              {count} {count === 1 ? "item" : "items"}
+            </p>
+          </div>
         </div>
         <span
           aria-hidden="true"

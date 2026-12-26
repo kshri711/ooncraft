@@ -19,11 +19,6 @@ export default async function Nav() {
 
   return (
     <div className="sticky top-0 inset-x-0 z-50">
-      {/* Announcement bar */}
-      <div className="bg-ooncraft-charcoal text-ooncraft-cream text-xs text-center py-2 tracking-widest uppercase font-medium">
-        Free shipping on orders over $75 &nbsp;·&nbsp; Handcrafted with love
-      </div>
-
       {/* Main header */}
       <header className="relative h-16 mx-auto border-b duration-200 bg-ooncraft-cream border-ooncraft-wool/40">
         <nav className="content-container flex items-center justify-between w-full h-full">

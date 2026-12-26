@@ -176,7 +176,10 @@ export default async function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-ooncraft-stone/20">
         <div className="content-container py-6 flex flex-col xsmall:flex-row items-center justify-between gap-3 text-xs text-ooncraft-stone">
-          <p>© {new Date().getFullYear()} Ooncraft. All rights reserved.</p>
+          <div className="flex flex-col items-center xsmall:items-start gap-1">
+            <p>© {new Date().getFullYear()} Ooncraft. All rights reserved.</p>
+            <p>This website is maintained by Horizon</p>
+          </div>
           <div className="flex items-center gap-4">
             <a href="#" className="hover:text-ooncraft-cream transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-ooncraft-cream transition-colors">Terms of Service</a>
