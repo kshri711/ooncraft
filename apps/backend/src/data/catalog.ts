@@ -128,5 +128,36 @@ export const catalog: ProductSpec[] = [
     prices: STANDARD_PRICES(1199, 13, 14),
   },
 
+  {
+    handle: "pink-turquoise-chunky-crochet-clutch",
+    title: "Pink & Turquoise Chunky Crochet Clutch",
+    subtitle: "Handmade striped wristlet pouch with golden button",
+    description: [
+      "A bold handmade crochet clutch worked in chunky hot-pink yarn with turquoise stripes and a neat turquoise edging. The fold-over flap closes with a shiny golden button, and a braided wrist loop keeps it handy wherever you go. Roomy enough for your phone, keys, cards and lip balm.",
+      "Crocheted by hand with thick, sturdy yarn, so it holds its shape and every piece is slightly unique. A cheerful gift for birthdays and festive occasions.",
+      "",
+      "- Handmade chunky crochet construction",
+      "- Fold-over flap with golden button closure",
+      "- Braided wrist loop",
+      "- Colour-blocked pink and turquoise stripes",
+      "- Spot clean or hand wash cold, dry flat",
+    ].join("\n"),
+    images: ["images/pink_turquoise_clutch_1.webp"],
+    type: "Crochet Clutch",
+    collection: { title: "Winter 2026", handle: "winter-2026" },
+    category: { name: "Bags & Pouches", handle: "bags-pouches" },
+    tags: ["clutch", "pouch", "wristlet", "crochet", "handmade", "pink", "turquoise", "gift", "accessory"],
+    material: "Chunky acrylic wool-blend yarn",
+    originCountry: "IN",
+    hsCode: "420222",
+    weight: 120,
+    length: 22,
+    width: 15,
+    height: 4,
+    optionTitle: "Size",
+    variants: [{ value: "Free Size", sku: "BAG-CLUTCH-PINKTEAL-OS", stock: 5 }],
+    prices: STANDARD_PRICES(649, 7, 8),
+  },
+
   // ---- Add more products below by copying the block above. -------------------------
 ]
