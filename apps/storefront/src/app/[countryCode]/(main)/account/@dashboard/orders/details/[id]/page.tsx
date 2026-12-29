@@ -1,3 +1,4 @@
+import { SHOW_PRICES } from "@lib/util/features"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -69,15 +70,14 @@ export default async function OrderDetailPage(props: Props) {
 
       {/* Price + message from us */}
       <div className="rounded-xl border border-ooncraft-wool/30 bg-ooncraft-linen/50 p-5 flex flex-col gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-ooncraft-stone">Price</p>
-          <p className="font-serif text-2xl text-ooncraft-bark font-bold">
-            {order.quoted_price ?? "To be confirmed"}
-          </p>
-          {!order.quoted_price && (
-            <p className="text-xs text-ooncraft-stone mt-1">We will confirm the cost with you after discussing your requirements.</p>
-          )}
-        </div>
+        {SHOW_PRICES && (
+          <div>
+            <p className="text-xs uppercase tracking-widest text-ooncraft-stone">Price</p>
+            <p className="font-serif text-2xl text-ooncraft-bark font-bold">
+              {order.quoted_price ?? "To be confirmed"}
+            </p>
+          </div>
+        )}
         {order.owner_note && (
           <div>
             <p className="text-xs uppercase tracking-widest text-ooncraft-stone">Message from Ooncraft</p>

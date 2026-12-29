@@ -2,6 +2,9 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Badge, Button, Container, Heading, Input, Select, Table, Text, Textarea, toast, Toaster } from "@medusajs/ui"
 import { Fragment, useCallback, useEffect, useState } from "react"
 
+// Prices are not shown to customers for now. Set to true to bring the price field back.
+const SHOW_PRICES = false
+
 const STATUSES = [
   { value: "received", label: "Enquiry received" },
   { value: "quote_shared", label: "Price shared" },
@@ -100,7 +103,7 @@ const CustomOrdersPage = () => {
         <div>
           <Heading>Custom Orders</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Enquiries from the &quot;Place a Custom Order&quot; form. Customers see the status, price and note you set here
+            Enquiries from the &quot;Place a Custom Order&quot; form. Customers see the status and note you set here
             under &quot;My Orders&quot; on the website.
           </Text>
         </div>
@@ -122,7 +125,7 @@ const CustomOrdersPage = () => {
               <Table.HeaderCell>Customer</Table.HeaderCell>
               <Table.HeaderCell>Category</Table.HeaderCell>
               <Table.HeaderCell>Status</Table.HeaderCell>
-              <Table.HeaderCell>Price</Table.HeaderCell>
+              {SHOW_PRICES && <Table.HeaderCell>Price</Table.HeaderCell>}
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -157,13 +160,15 @@ const CustomOrdersPage = () => {
                         </Select.Content>
                       </Select>
                     </Table.Cell>
-                    <Table.Cell>
-                      {o.quoted_price ? o.quoted_price : <Badge color={colour(o.status)}>to be confirmed</Badge>}
-                    </Table.Cell>
+                    {SHOW_PRICES && (
+                      <Table.Cell>
+                        {o.quoted_price ? o.quoted_price : <Badge color={colour(o.status)}>to be confirmed</Badge>}
+                      </Table.Cell>
+                    )}
                   </Table.Row>
                   {open === o.id && (
                     <Table.Row>
-                      <Table.Cell colSpan={6}>
+                      <Table.Cell colSpan={SHOW_PRICES ? 6 : 5}>
                         <div className="grid grid-cols-1 gap-6 py-4 md:grid-cols-2">
                           <div className="flex flex-col gap-2 text-sm">
                             <Text weight="plus">Details</Text>
@@ -190,14 +195,16 @@ const CustomOrdersPage = () => {
                           </div>
                           <div className="flex flex-col gap-3">
                             <Text weight="plus">Shown to the customer</Text>
-                            <div>
-                              <Text size="small" className="mb-1">Price (e.g. ₹1,299)</Text>
-                              <Input
-                                value={draft.quoted_price}
-                                onChange={(e) => setDraft({ ...draft, quoted_price: e.target.value })}
-                                placeholder="Leave empty until confirmed"
-                              />
-                            </div>
+                            {SHOW_PRICES && (
+                              <div>
+                                <Text size="small" className="mb-1">Price (e.g. ₹1,299)</Text>
+                                <Input
+                                  value={draft.quoted_price}
+                                  onChange={(e) => setDraft({ ...draft, quoted_price: e.target.value })}
+                                  placeholder="Leave empty until confirmed"
+                                />
+                              </div>
+                            )}
                             <div>
                               <Text size="small" className="mb-1">Note</Text>
                               <Textarea
@@ -209,7 +216,7 @@ const CustomOrdersPage = () => {
                             </div>
                             <div>
                               <Button size="small" isLoading={saving} onClick={() => save(o.id, draft)}>
-                                Save price and note
+                                Save
                               </Button>
                             </div>
                           </div>

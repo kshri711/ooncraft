@@ -1,6 +1,7 @@
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { contactEmail, contactPhone, contactPhoneHref } from "@lib/util/contact"
 
 export default async function Footer() {
   const { collections } = await listCollections({
@@ -68,7 +69,10 @@ export default async function Footer() {
                   </LocalizedClientLink>
                 </li>
               ))}
-              {productCategories?.slice(0, 3).map((c) => (
+              {productCategories
+                ?.filter((c) => !c.parent_category && (c.products?.length ?? 0) > 0)
+                .slice(0, 8)
+                .map((c) => (
                 <li key={c.id}>
                   <LocalizedClientLink
                     href={`/categories/${c.handle}`}
@@ -109,10 +113,23 @@ export default async function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-ooncraft-cream transition-colors">
-                  Contact Us
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="hover:text-ooncraft-cream transition-colors break-all"
+                >
+                  {contactEmail}
                 </a>
               </li>
+              {contactPhone && (
+                <li>
+                  <a
+                    href={`tel:${contactPhoneHref}`}
+                    className="hover:text-ooncraft-cream transition-colors"
+                  >
+                    {contactPhone}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 

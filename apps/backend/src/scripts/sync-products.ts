@@ -66,9 +66,15 @@ export default async function syncProducts({ container }: ExecArgs) {
     if (!x && !DRY) [x] = await productService.createProductCollections([c])
     return x
   }
-  const getCategory = async (c: { name: string; handle: string }) => {
+  const getCategory = async (c: { name: string; handle: string; renamedFrom?: string }) => {
     let [x] = await productService.listProductCategories({ handle: c.handle })
-    if (!x && !DRY) [x] = await productService.createProductCategories([{ ...c, is_active: true, is_internal: false }])
+    if (!x && c.renamedFrom) {
+      // an older category that is being renamed: keep it (and its products) instead of creating a second one
+      const [old] = await productService.listProductCategories({ handle: c.renamedFrom })
+      if (old && !DRY) x = await productService.updateProductCategories(old.id, { name: c.name, handle: c.handle })
+      else if (old) x = old
+    }
+    if (!x && !DRY) [x] = await productService.createProductCategories([{ name: c.name, handle: c.handle, is_active: true, is_internal: false }])
     return x
   }
   const getTagIds = async (tags: string[]) => {
@@ -146,7 +152,7 @@ export default async function syncProducts({ container }: ExecArgs) {
     })
 
     const type = await getType(spec.type)
-    const collection = await getCollection(spec.collection)
+    const collection = spec.collection ? await getCollection(spec.collection) : undefined
     const category = await getCategory(spec.category)
     const tagIds = await getTagIds(spec.tags)
 
@@ -174,7 +180,7 @@ export default async function syncProducts({ container }: ExecArgs) {
               thumbnail: urls[0],
               images: urls.map((url) => ({ url })),
               type_id: type.id,
-              collection_id: collection.id,
+              collection_id: collection?.id,
               category_ids: [category.id],
               tag_ids: tagIds,
               shipping_profile_id: shippingProfile.id,
@@ -194,7 +200,7 @@ export default async function syncProducts({ container }: ExecArgs) {
                 manage_inventory: true,
                 allow_backorder: false,
                 options: { [spec.optionTitle]: v.value },
-                prices: v.prices ?? spec.prices,
+                prices: v.prices ?? spec.prices ?? [],
               })),
             },
           ],
@@ -229,7 +235,7 @@ export default async function syncProducts({ container }: ExecArgs) {
     scalar("width", spec.width, e.width)
     scalar("height", spec.height, e.height)
     if (type.id !== e.type_id) (update.type_id = type.id), changes.push("type")
-    if (collection.id !== e.collection_id) (update.collection_id = collection.id), changes.push("collection")
+    if ((collection?.id ?? null) !== (e.collection_id ?? null)) (update.collection_id = collection?.id ?? null), changes.push("collection")
     const haveCats = (e.categories ?? []).map((c: any) => c.id).sort().join(",")
     if (category.id !== haveCats) (update.category_ids = [category.id]), changes.push("category")
     const haveTags = (e.tags ?? []).map((t: any) => t.id).sort().join(",")
@@ -266,7 +272,7 @@ export default async function syncProducts({ container }: ExecArgs) {
     const newVariants: VariantSpec[] = []
     for (const v of spec.variants) {
       const found = (e.variants ?? []).find((x: any) => x.sku === v.sku)
-      const want = v.prices ?? spec.prices
+      const want = v.prices ?? spec.prices ?? [] // no prices listed = show no price
       if (!found) {
         newVariants.push(v)
         changes.push(`+variant ${v.sku}`)
@@ -314,7 +320,7 @@ export default async function syncProducts({ container }: ExecArgs) {
             manage_inventory: true,
             allow_backorder: false,
             options: { [spec.optionTitle]: v.value },
-            prices: v.prices ?? spec.prices,
+            prices: v.prices ?? spec.prices ?? [],
           })) as any,
         },
       })

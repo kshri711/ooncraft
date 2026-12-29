@@ -1,13 +1,17 @@
 /**
  * Public business contact details, configured through environment variables.
- * Leave them empty (the default) and the contact links/cards are hidden everywhere.
+ * The e-mail defaults to the shop address below; the phone stays hidden until it is set.
  *
  *   NEXT_PUBLIC_CONTACT_EMAIL=hello@yourdomain.com
  *   NEXT_PUBLIC_CONTACT_PHONE="+91 98765 43210"
  *
  * NEXT_PUBLIC_* values are baked in at build time, so redeploy after changing them.
  */
-export const contactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || "").trim()
+/** Shop e-mail shown on the website. NEXT_PUBLIC_CONTACT_EMAIL, if set, overrides it. */
+export const DEFAULT_CONTACT_EMAIL = "ooncraftstore@gmail.com"
+export const contactEmail = (
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL
+).trim()
 export const contactPhone = (process.env.NEXT_PUBLIC_CONTACT_PHONE || "").trim()
 
 /** Phone number for a `tel:` link (digits and a leading +). */

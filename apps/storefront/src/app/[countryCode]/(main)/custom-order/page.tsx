@@ -49,7 +49,7 @@ export default async function CustomOrderPage({ searchParams }: Props) {
           </h1>
           <p className="text-ooncraft-wool max-w-lg leading-relaxed text-sm">
             Every piece we create is made to order. Fill in the details below and we'll reach
-            out within 1–2 business days to discuss your requirements and share a quote.
+            out within 1–2 business days to discuss your requirements.
             No payment upfront — just a conversation.
           </p>
         </div>
@@ -89,7 +89,7 @@ export default async function CustomOrderPage({ searchParams }: Props) {
                 {[
                   ["Submit your inquiry", "Fill in the form with your requirements, inspiration, and contact details."],
                   ["We get in touch", "We'll reach out within 1–2 business days over email or phone to discuss details."],
-                  ["Agree on quote & timeline", "Once we align on design, materials, and price, we confirm your order."],
+                  ["Agree on details & timeline", "Once we align on design, materials and timeline, we confirm your order."],
                   ["Crafted with care", "Your piece is handcrafted and delivered to you."],
                 ].map(([title, desc], i) => (
                   <li key={i} className="flex gap-3">

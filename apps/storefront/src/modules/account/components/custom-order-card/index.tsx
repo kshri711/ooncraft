@@ -1,3 +1,4 @@
+import { SHOW_PRICES } from "@lib/util/features"
 import { CustomOrder } from "@lib/data/custom-orders"
 import { statusLabel, statusTone } from "@lib/util/order-status"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -25,9 +26,11 @@ export default function CustomOrderCard({ order }: { order: CustomOrder }) {
           <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusTone(order.status)}`}>
             {statusLabel(order.status)}
           </span>
-          <p className="text-sm mt-2 text-ooncraft-charcoal">
-            {order.quoted_price ? order.quoted_price : <span className="text-ooncraft-stone">Price to be confirmed</span>}
-          </p>
+          {SHOW_PRICES && (
+            <p className="text-sm mt-2 text-ooncraft-charcoal">
+              {order.quoted_price ? order.quoted_price : <span className="text-ooncraft-stone">Price to be confirmed</span>}
+            </p>
+          )}
         </div>
       </div>
     </LocalizedClientLink>

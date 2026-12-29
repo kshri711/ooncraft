@@ -447,7 +447,7 @@ function SuccessScreen({ name, reference, signedIn }: { name: string; reference:
         </h2>
         <p className="text-ooncraft-stone max-w-sm leading-relaxed">
           We've received your inquiry. We'll reach out within 1–2 business days to discuss
-          your order and share a quote.
+          your order.
         </p>
         {reference && (
           <p className="mt-3 text-sm text-ooncraft-stone">

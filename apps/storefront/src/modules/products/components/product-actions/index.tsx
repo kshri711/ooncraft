@@ -15,17 +15,14 @@ export default function ProductActions({ product }: ProductActionsProps) {
 
   return (
     <div className="flex flex-col gap-y-6">
-      {/* Price is confirmed per order, so no amount is shown. */}
+      {/* No price is shown for now. */}
       <div className="border border-ooncraft-wool/30 rounded-lg px-5 py-4 bg-ooncraft-linen/50">
-        <p className="text-xs uppercase tracking-widest text-ooncraft-stone font-semibold mb-1">
-          Price
-        </p>
-        <p className="font-serif text-2xl text-ooncraft-bark font-bold">
-          Confirmed on enquiry
+        <p className="font-serif text-xl text-ooncraft-bark font-bold">
+          Made to order
         </p>
         <p className="text-xs text-ooncraft-stone mt-1">
-          Each piece is made to order. We confirm the cost with you after your enquiry,
-          based on your requirements.
+          Every piece is crocheted for you. Tell us your size and colours and
+          we&apos;ll get back to you within 1–2 business days.
         </p>
       </div>
 

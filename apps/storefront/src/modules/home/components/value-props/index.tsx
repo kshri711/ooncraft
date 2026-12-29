@@ -25,8 +25,8 @@ const props = [
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     ),
-    title: "Quote First",
-    desc: "Price and details confirmed with you before we begin",
+    title: "Made Around You",
+    desc: "Size, colours and details confirmed with you before we begin",
   },
 ]
 
