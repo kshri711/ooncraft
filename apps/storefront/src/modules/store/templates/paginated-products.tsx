@@ -89,6 +89,7 @@ export default async function PaginatedProducts({
           data-testid="product-pagination"
           page={page}
           totalPages={totalPages}
+          totalItems={count}
         />
       )}
     </>
